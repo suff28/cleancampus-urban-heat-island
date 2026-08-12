@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CleanCampus Sensor Dashboard</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css?v=20260721-2" />
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="#map-section">
+      <span class="brand-mark"></span>
+      <span>CleanCampus</span>
+    </a>
+    <div class="nav-affiliation">
+      <span class="bu-logo bu-logo-small">BU</span>
+      <span>Boston University</span>
+    </div>
+    <div class="nav-links">
+      <a href="#map-section">Map</a>
+      <a href="#trends-section">Trends</a>
+      <a href="#data-section" data-open-data>Data</a>
+    </div>
+  </nav>
+
+  <main>
+    <section class="map-stage" id="map-section">
+      <div class="app-intro">
+        <div>
+          <p class="eyebrow">Experiential Urban Environmental Sensing</p>
+          <h1>Urban Sensor Network</h1>
+          <p>A live campus sensing dashboard that supports urban heat island research through field-based environmental data, surface comparison, and sensor health monitoring.</p>
+          <div class="project-context">
+            <article>
+              <span>Field Learning</span>
+              <strong>Connect planning research with hands-on sensing</strong>
+              <p>The project turns campus locations into field sites where environmental conditions can be observed, measured, and discussed.</p>
+            </article>
+            <article>
+              <span>Microclimates</span>
+              <strong>Compare surfaces across campus zones</strong>
+              <p>Sensor readings help show how grass, pavement, cement, and parking areas may experience heat and humidity differently.</p>
+            </article>
+            <article>
+              <span>Shared Evidence</span>
+              <strong>Make field data easier to interpret</strong>
+              <p>Mapped readings, alerts, trends, and exports help the research team move from raw sensor data to useful planning evidence.</p>
+            </article>
+          </div>
+        </div>
+        <aside class="hero-research-card">
+          <span class="bu-logo bu-logo-large">BU</span>
+          <div>
+            <p class="section-kicker">Beyond Disciplinary Comfort Zones</p>
+            <h2>Experiential sensing for campus-scale environmental insight</h2>
+            <p>Inspired by the project abstract, this dashboard brings planning, environmental observation, IoT sensing, and data visualization into one working research interface.</p>
+          </div>
+        </aside>
+      </div>
+
+      <section class="live-snapshot" id="live-snapshot" aria-label="Live network summary">
+        <article>
+          <span>Zones monitored</span>
+          <strong>Loading</strong>
+          <p>Connecting to the sensor API...</p>
+        </article>
+        <article>
+          <span>Sensors reporting</span>
+          <strong>Loading</strong>
+          <p>Checking device status...</p>
+        </article>
+        <article>
+          <span>Missing data alerts</span>
+          <strong>Loading</strong>
+          <p>Checking active warning states...</p>
+        </article>
+        <article>
+          <span>Latest record</span>
+          <strong>Loading</strong>
+          <p>Waiting for recent readings...</p>
+        </article>
+      </section>
+
+      <div class="map-workspace">
+        <aside class="map-sidebar">
+          <div class="section-heading">
+            <p class="section-kicker">Explore</p>
+            <h2>Filter sensor network</h2>
+          </div>
+          <div class="ops-summary" id="ops-summary"></div>
+          <label>
+            <span>Zone</span>
+            <select id="zone-select">
+              <option value="">Loading zones...</option>
+            </select>
+          </label>
+          <label>
+            <span>Sensor</span>
+            <select id="sensor-select">
+              <option value="">Select a zone first</option>
+            </select>
+          </label>
+          <div class="map-legend">
+            <span><i class="legend-dot healthy-dot"></i> Healthy</span>
+            <span><i class="legend-dot stale-dot"></i> Stale</span>
+            <span><i class="legend-dot abnormal-dot"></i> Abnormal</span>
+            <span><i class="legend-dot offline-dot"></i> Offline</span>
+            <span><i class="legend-dot selected-dot"></i> Selected</span>
+          </div>
+        </aside>
+
+        <section class="map-canvas-card">
+          <div class="map-toolbar">
+            <div>
+              <p class="section-kicker">Geographic View</p>
+              <h2>Sensor locations and live status</h2>
+            </div>
+            <button class="map-expand-button" id="map-expand-button" type="button">Expand map</button>
+          </div>
+          <div id="map"></div>
+        </section>
+      </div>
+
+      <div class="critical-strip" id="critical-strip"></div>
+    </section>
+
+    <div class="page-shell">
+      <section class="zone-overview-section">
+        <div class="section-heading split-heading">
+          <div>
+            <p class="section-kicker">Campus Overview</p>
+            <h2>Zone comparison</h2>
+          </div>
+          <p class="panel-note" id="last-refresh">Loading latest dashboard data...</p>
+        </div>
+        <div class="zone-overview" id="zone-overview"></div>
+      </section>
+
+      <section class="dashboard-grid">
+        <section class="panel detail-panel" id="detail-panel">
+        </section>
+
+        <section class="panel alerts-panel">
+          <div class="section-heading split-heading">
+            <div>
+              <p class="section-kicker">Needs Attention</p>
+              <h2>Sensor alerts</h2>
+            </div>
+            <button class="panel-toggle" id="toggle-alerts" type="button">Show alerts</button>
+          </div>
+          <div id="alerts-list" class="alerts-list is-collapsed"></div>
+        </section>
+      </section>
+
+      <section class="panel metrics-panel" id="trends-section">
+        <div class="section-heading split-heading">
+          <div>
+            <p class="section-kicker">Environmental Trends</p>
+            <h2>Temperature and humidity summary</h2>
+          </div>
+          <p class="panel-note">Shows recent temperature and humidity behavior for the selected sensor, including min/max timestamps for field interpretation.</p>
+        </div>
+        <div class="metric-grid" id="metric-grid"></div>
+      </section>
+
+      <section class="panel table-panel" id="data-section">
+        <div class="section-heading split-heading">
+          <div>
+            <p class="section-kicker">Data Tools</p>
+            <h2>Explore and export readings</h2>
+            <p class="section-copy">Review the latest sensor records directly, then filter or export the cleaned gateway dataset for documentation and analysis.</p>
+          </div>
+          <div class="download-controls">
+            <label>
+              <span>Table rows</span>
+              <select id="table-limit-select">
+                <option value="">Select rows</option>
+                <option value="10">10 rows</option>
+                <option value="25" selected>25 rows</option>
+                <option value="50">50 rows</option>
+                <option value="100">100 rows</option>
+              </select>
+            </label>
+            <label>
+              <span>Export zone</span>
+              <select id="csv-zone-select">
+                <option value="">Select export zone</option>
+                <option value="all">All zones</option>
+              </select>
+            </label>
+            <label>
+              <span>CSV range</span>
+              <select id="csv-range-select">
+                <option value="">Select date range</option>
+                <option value="1">Last 1 day</option>
+                <option value="7">Last 7 days</option>
+                <option value="30">Last 30 days</option>
+                <option value="90">Last 3 months</option>
+                <option value="180">Last 6 months</option>
+                <option value="365">Last 12 months</option>
+                <option value="all" selected>All available</option>
+              </select>
+            </label>
+            <button id="download-csv" type="button">Download CSV</button>
+          </div>
+        </div>
+        <div class="data-actions">
+          <button id="toggle-readings" type="button">Show recent activity</button>
+          <span id="readings-count">Latest records available after opening table</span>
+        </div>
+        <div class="table-wrap is-collapsed" id="readings-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Device</th>
+                <th>Zone</th>
+                <th>Surface</th>
+                <th>Length</th>
+                <th>Temp</th>
+                <th>Humidity</th>
+                <th>Voltage</th>
+                <th>RSSI</th>
+                <th>SNR</th>
+                <th>Recorded At</th>
+              </tr>
+            </thead>
+            <tbody id="readings-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="bu-logo bu-logo-footer">BU</div>
+        <div>
+          <p class="section-kicker">Boston University Urban Environmental Sensing Project</p>
+          <h2>From field observation to campus microclimate insight</h2>
+          <p>CleanCampus supports an experiential research workflow: place sensors, observe campus conditions, compare surface contexts, monitor device reliability, and prepare data for analysis.</p>
+        </div>
+      </div>
+      <div class="footer-panel">
+        <span>What the dashboard supports</span>
+        <p>Live and historical readings for temperature, humidity, voltage, RSSI, SNR, timestamps, alerts, surfaces, zones, and GPS-based sensor locations.</p>
+      </div>
+      <div class="footer-panel">
+        <span>Research purpose</span>
+        <p>The system helps translate experiential field sensing into evidence for urban heat island study, campus-scale environmental comparison, and future modeling work.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>
+        <strong>CleanCampus</strong>
+        <span>Node.js · PostgreSQL · PM2 · nginx · Leaflet</span>
+      </div>
+      <div class="footer-links">
+        <a href="#map-section">Map</a>
+        <a href="#trends-section">Trends</a>
+        <a href="#data-section" data-open-data>Data Export</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

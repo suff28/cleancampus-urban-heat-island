@@ -1,0 +1,23 @@
+{
+  "name": "urban-heat-backend",
+  "version": "1.0.0",
+  "description": "Urban Heat Island Project backend",
+  "main": "app.js",
+  "scripts": {
+    "start": "npx pm2 startOrRestart ecosystem.config.js --env development",
+    "setup": "npx pm2 deploy ecosystem.config.js production setup",
+    "deploy": "npx pm2 deploy ecosystem.config.js production",
+    "stop": "npx pm2 stop urban-heat-backend",
+    "delete": "npx pm2 delete urban-heat-backend"
+  },
+  "keywords": [],
+  "author": "Mohammed Sufiyan",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^5.2.1",
+    "pg": "^8.20.0"
+  }
+}
