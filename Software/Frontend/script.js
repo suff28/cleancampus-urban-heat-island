@@ -14,6 +14,7 @@ let lastMapBoundsKey = '';
 
 const DASHBOARD_REFRESH_MS = 30000;
 const DEFAULT_CENTER = [42.349, -71.106];
+const IS_STATIC_DEMO = window.location.hostname.includes('github.io') || window.location.protocol === 'file:';
 
 const statusConfig = {
   healthy: { label: 'Healthy', icon: 'OK' },
@@ -589,6 +590,10 @@ function populateSensorSelect(devices) {
 }
 
 async function fetchJson(url) {
+  if (IS_STATIC_DEMO && url.startsWith('/api/')) {
+    return fetchDemoJson(url);
+  }
+
   const response = await fetch(url);
 
   if (!response.ok) {
@@ -596,6 +601,39 @@ async function fetchJson(url) {
   }
 
   return response.json();
+}
+
+function fetchDemoJson(url) {
+  const demo = window.CLEANCAMPUS_DEMO;
+  const parsedUrl = new URL(url, window.location.origin);
+  const query = parsedUrl.searchParams;
+  const path = parsedUrl.pathname;
+
+  if (!demo) {
+    throw new Error('Demo data is not available.');
+  }
+
+  if (path === '/api/zones') {
+    return Promise.resolve(demo.zones);
+  }
+
+  if (path === '/api/zone-summaries') {
+    return Promise.resolve(demo.zoneSummaries);
+  }
+
+  if (path === '/api/devices') {
+    return Promise.resolve(demo.filterDemoByQuery(demo.devices, query));
+  }
+
+  if (path === '/api/alerts') {
+    return Promise.resolve(demo.filterDemoByQuery(demo.alerts, query));
+  }
+
+  if (path === '/api/readings') {
+    return Promise.resolve(demo.filterDemoByQuery(demo.readings, query));
+  }
+
+  throw new Error(`Demo route not found: ${path}`);
 }
 
 function renderConnectionError(error) {
@@ -785,7 +823,34 @@ function handleCsvDownload() {
     params.set('sensor_id', dashboardSensorId);
   }
 
+  if (IS_STATIC_DEMO) {
+    downloadDemoCsv(params);
+    return;
+  }
+
   window.location.href = `/api/readings/export.csv?${params.toString()}`;
+}
+
+function escapeCsv(value) {
+  const text = value === null || value === undefined ? '' : String(value);
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function downloadDemoCsv(params) {
+  const demo = window.CLEANCAMPUS_DEMO;
+  const rows = demo.filterDemoByQuery(demo.readings, params);
+  const headers = ['device_code', 'zone_name', 'surface_type', 'length', 'temperature', 'humidity', 'voltage', 'rssi', 'snr', 'recorded_at'];
+  const csv = [
+    headers.join(','),
+    ...rows.map(row => headers.map(header => escapeCsv(row[header])).join(','))
+  ].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+
+  link.href = URL.createObjectURL(blob);
+  link.download = 'cleancampus-demo-readings.csv';
+  link.click();
+  URL.revokeObjectURL(link.href);
 }
 
 function toggleReadingsTable() {
